@@ -15,6 +15,7 @@ typedef struct TPS546_CONFIG TPS546_CONFIG;
 
 extern const TPS546_CONFIG TPS546_CONFIG_DEFAULT;
 extern const TPS546_CONFIG TPS546_CONFIG_HEX;
+extern const TPS546_CONFIG TPS546_CONFIG_BLUAX;
 extern const TPS546_CONFIG TPS546_CONFIG_GAMMA_TURBO;
 extern const TPS546_CONFIG TPS546_CONFIG_NAJA_DUO;
 extern const TPS546_CONFIG TPS546_CONFIG_GAMMA_HEX;
@@ -60,6 +61,7 @@ typedef enum
     GAMMA_HEX,
     GAMMA_TURBO,
     NAJA_DUO,
+    BLUAX,
 } Family;
 
 typedef struct FamilyConfig {
@@ -143,6 +145,9 @@ static const FamilyConfig FAMILY_GAMMA_TURBO = { .id = GAMMA_TURBO, .name = "Gam
 static const FamilyConfig FAMILY_NAJA_DUO    = { .id = NAJA_DUO,    .name = "NajaDuo",    .asic = ASIC_BM1373,   .asic_count = 2, .max_power =  60, .power_offset = 0,  .nominal_voltage = 12, .voltage_domains = NAJA_DUO_VOLTAGE_DOMAINS, .swarm_color = "magenta",  .tps546_config = &TPS546_CONFIG_NAJA_DUO, };
 static const FamilyConfig FAMILY_GAMMA_HEX   = { .id = GAMMA_HEX,   .name = "GammaHex",   .asic = ASIC_BM1370_HEX, .asic_count = 6, .max_power = 180, .power_offset = 25, .nominal_voltage = 12, .voltage_domains = GAMMA_HEX_VOLTAGE_DOMAINS, .swarm_color = "cyan", .tps546_config = &TPS546_CONFIG_GAMMA_HEX, };
 
+// BluAX: Gamma-class single BM1370 with EMC2101 + TPS546, USB-PD input, nominal 15 V (Digital Shovel board 320).
+static const FamilyConfig FAMILY_BLUAX       = { .id = BLUAX,       .name = "BluAx",      .asic = ASIC_BM1370,   .asic_count = 1, .max_power =  40, .power_offset = 5,  .nominal_voltage = 15, .voltage_domains = 1, .swarm_color = "blue",     .tps546_config = &TPS546_CONFIG_BLUAX, };
+
 static const FamilyConfig default_families[] = {
     FAMILY_MAX,
     FAMILY_ULTRA,
@@ -153,6 +158,7 @@ static const FamilyConfig default_families[] = {
     FAMILY_GAMMA_HEX,
     FAMILY_GAMMA_TURBO,
     FAMILY_NAJA_DUO,
+    FAMILY_BLUAX,
 };
 
 static const DeviceConfig default_configs[] = {
@@ -181,6 +187,7 @@ static const DeviceConfig default_configs[] = {
     { .board_version = "801",  .family = FAMILY_GAMMA_TURBO, .pins = BITAXE_ORIGINAL_PINS, .EMC2103 = true,                                          .temp_flip = true, .temp_offset = 0,   .TPS546 = true, .power_consumption_target = 36, .self_test_fan_target_rpm = 500, },
     { .board_version = "1201", .family = FAMILY_NAJA_DUO,    .pins = BITAXE_COLOR_PINS,    .asic_enable = true, .asic_enable_active_high = true, .EMC2103 = true, .emc_ideality_factor = 0x17, .emc_beta_compensation = 0x10, .temp_offset = 0, .TPS546 = true, .power_consumption_target = 50, .power_consumption_margin = 10, .self_test_fan_target_rpm = 500, },
     { .board_version = "1300", .family = FAMILY_GAMMA_HEX,   .pins = BITAXE_COLOR_PINS,    .asic_enable = true, .asic_enable_active_high = true, .EMC2103 = true, .emc_direct_pwm = true, .temp_flip = true, .display_flip = true, .temp_offset = 0, .TPS546 = true, .power_consumption_target = 140, .power_consumption_margin = 21, .self_test_fan_target_rpm = 500, },
+    { .board_version = "320",  .family = FAMILY_BLUAX,       .pins = BITAXE_ORIGINAL_PINS, .EMC2101 = true, .emc_ideality_factor = 0x24, .emc_beta_compensation = 0x00,                     .TPS546 = true,                                                           .power_consumption_target = 19, },
 };
 
 esp_err_t device_config_init(GlobalState * GLOBAL_STATE);
