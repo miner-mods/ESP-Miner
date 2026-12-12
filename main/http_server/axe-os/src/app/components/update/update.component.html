@@ -1,5 +1,6 @@
 <div class="card">
   <h2>Update</h2>
+  <p class="text-orange-500">BluAX build: only upload firmware made for the BluAX (15 V input). A stock AxeOS image will shut this board down again.</p>
 
   <div class="flex flex-wrap -mx-2">
     <div class="w-full xl:w-1/3 px-2 mb-4 xl:mb-0">
@@ -7,7 +8,7 @@
         <h5>Current Version: {{(info$ | async)?.version}}</h5>
 
         @if (checkLatestRelease == false) {
-          <h3>Latest Release: <button class="btn text-sm ml-2" (click)="handleReleaseCheck()">Check</button></h3>
+          <h3>Latest Release: <button class="btn text-sm ml-2" (click)="handleReleaseCheck()" [disabled]="true">Check</button></h3>
           <app-modal #privacyModal [headline]="'Privacy Warning'">
             <p>
               Please note, this will connect to <strong>github.com</strong> to check for the latest release.
