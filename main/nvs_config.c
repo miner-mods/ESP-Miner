@@ -413,6 +413,55 @@ static void nvs_task(void *pvParameters)
     }
 }
 
+
+// BluAX fix: a stock AxeOS web update can leave NVS boardversion as a Gamma value
+// (e.g. "602"). Rewrite only boardversion/devicemodel to the BluAX values, synchronously,
+// before device_config_init() reads them, so the BluAX config is used on this same boot.
+static void bluax_fix_board_identity(void)
+{
+    Settings *bv = &settings[NVS_CONFIG_BOARD_VERSION];
+    Settings *dm = &settings[NVS_CONFIG_DEVICE_MODEL];
+    const char *cur = (bv->value && bv->value[0].str) ? bv->value[0].str : "";
+
+    bool is_gamma_60x = (strlen(cur) == 3 && cur[0] == '6' && cur[1] == '0');
+    bool known_other = false;
+    static const char *known[] = {"2.2","102","0.11","201","202","203","204","205","207",
+                                  "302","303","400","401","402","403","650","701","702","801","1201","1300"};
+    for (size_t i = 0; i < sizeof(known)/sizeof(known[0]); i++) {
+        if (strcmp(cur, known[i]) == 0) { known_other = true; break; }
+    }
+    bool is_unknown = !known_other && strcmp(cur, "320") != 0 && strcmp(cur, "dev") != 0;
+
+    if (strcmp(cur, "320") == 0) {
+        return; // already BluAX
+    }
+    if (!(is_gamma_60x || is_unknown)) {
+        ESP_LOGW(TAG, "BluAX: boardversion '%s' left unchanged", cur);
+        return;
+    }
+
+    ESP_LOGW(TAG, "BluAX: boardversion '%s' -> '320', devicemodel -> 'bluax'", cur);
+    esp_err_t e1 = nvs_set_str(handle, "boardversion", "320");
+    esp_err_t e2 = nvs_set_str(handle, "devicemodel", "bluax");
+    if (e1 == ESP_OK && e2 == ESP_OK) {
+        esp_err_t ec = nvs_commit(handle);
+        if (ec != ESP_OK) ESP_LOGE(TAG, "BluAX: nvs_commit failed: %s", esp_err_to_name(ec));
+    } else {
+        ESP_LOGE(TAG, "BluAX: failed to write board identity: %s / %s", esp_err_to_name(e1), esp_err_to_name(e2));
+    }
+    // Update the in-memory cache so this boot selects the BluAX config.
+    if (bv->value) {
+        free(bv->value[0].str);
+        bv->value[0].str = strdup("320");
+        bv->is_set = true;
+    }
+    if (dm->value) {
+        free(dm->value[0].str);
+        dm->value[0].str = strdup("bluax");
+        dm->is_set = true;
+    }
+}
+
 esp_err_t nvs_config_init(void)
 {
     esp_err_t err = nvs_flash_init();
@@ -558,6 +607,8 @@ esp_err_t nvs_config_init(void)
 
         return ESP_FAIL;
     }
+    bluax_fix_board_identity();
+
     return ESP_OK;
 }
 
