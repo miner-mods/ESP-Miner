@@ -1,3 +1,5 @@
+> **BluAX fork:** for the Digital Shovel BluAxe (15 V USB-C PD), see [README-BLUAX.md](README-BLUAX.md).
+
 [![](https://dcbadge.vercel.app/api/server/3E8ca2dkcC)](https://discord.gg/osmu)
 
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/bitaxeorg/esp-miner/total)
